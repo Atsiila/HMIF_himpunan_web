@@ -20,7 +20,9 @@ return new class extends Migration
         });
 
         // Ubah kolom tier dari ENUM menjadi VARCHAR(60) agar mendukung tingkat jabatan kustom.
-        DB::statement("ALTER TABLE positions MODIFY COLUMN tier VARCHAR(60) NOT NULL DEFAULT 'anggota'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE positions MODIFY COLUMN tier VARCHAR(60) NOT NULL DEFAULT 'anggota'");
+        }
 
         $now = now();
         $defaults = [

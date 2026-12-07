@@ -38,7 +38,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'active'])->prefix('admin')->name('admin.')->group(function () {
 
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/', [DashboardController::class, 'index'])
+        ->middleware('permission:dashboard.view')
+        ->name('dashboard');
 
     // ---------------- B. Manajemen anggota ----------------
     Route::controller(MemberController::class)->prefix('anggota')->name('members.')->group(function () {

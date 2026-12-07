@@ -1026,10 +1026,15 @@ SVG;
                 [
                     'name' => $label,
                     'password' => Hash::make('password'),
-                    'is_active' => true,
-                    'email_verified_at' => now(),
                 ]
             );
+
+            if ($user->wasRecentlyCreated) {
+                $user->forceFill([
+                    'is_active' => true,
+                    'email_verified_at' => now(),
+                ])->save();
+            }
 
             $user->roles()->syncWithoutDetaching([Role::where('code', $code)->value('id')]);
 

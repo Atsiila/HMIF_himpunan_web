@@ -16,8 +16,6 @@ class User extends Authenticatable
         'email',
         'password',
         'avatar',
-        'is_active',
-        'last_login_at',
         'phone',
     ];
 
@@ -62,7 +60,37 @@ class User extends Authenticatable
 
     public function isSuperAdmin(): bool
     {
-        return $this->roles->contains('code', 'super-admin');
+        if (! $this->is_active) {
+            return false;
+        }
+
+        return $this->roles
+            ->where('code', 'super-admin')
+            ->where('is_system', true)
+            ->isNotEmpty();
+    }
+
+    public function highestRoleLevel(): int
+    {
+        return (int) ($this->highestRole()?->level ?? 255);
+    }
+
+    public function canManageRole(Role $target): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        return (int) $target->level > $this->highestRoleLevel();
+    }
+
+    public function canManageUser(User $target): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        return $target->highestRoleLevel() > $this->highestRoleLevel();
     }
 
     public function hasRole(string ...$codes): bool

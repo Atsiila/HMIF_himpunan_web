@@ -62,7 +62,7 @@ class AccessControlTest extends TestCase
     public function test_deactivated_account_is_signed_out_of_the_management_area(): void
     {
         $user = $this->userWith('pengurus');
-        $user->update(['is_active' => false]);
+        $user->forceFill(['is_active' => false])->save();
 
         $this->actingAs($user)
             ->get('/admin')
@@ -83,5 +83,78 @@ class AccessControlTest extends TestCase
             ->assertSessionHas('error');
 
         $this->assertSame($before, Role::find($target)->permissions()->count());
+    }
+
+    public function test_role_permission_seeder_is_idempotent(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+        $rolesFirst = Role::count();
+        $permsFirst = \App\Models\Permission::count();
+        $pivotFirst = \Illuminate\Support\Facades\DB::table('permission_role')->count();
+
+        $this->seed(RolePermissionSeeder::class);
+        $this->assertSame($rolesFirst, Role::count());
+        $this->assertSame($permsFirst, \App\Models\Permission::count());
+        $this->assertSame($pivotFirst, \Illuminate\Support\Facades\DB::table('permission_role')->count());
+    }
+
+    public function test_inactive_super_admin_cannot_bypass_gate(): void
+    {
+        $super = $this->userWith('super-admin');
+        $super->forceFill(['is_active' => false])->save();
+        $super->refresh();
+
+        $this->assertFalse($super->isSuperAdmin());
+        $this->assertFalse(\Illuminate\Support\Facades\Gate::forUser($super)->allows('finance.view'));
+    }
+
+    public function test_lower_level_role_cannot_edit_higher_or_equal_role(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+        $usersManageId = \App\Models\Permission::where('slug', 'users.manage')->value('id');
+
+        $ketua = $this->userWith('ketua-umum'); // level 2
+        Role::where('code', 'ketua-umum')->first()->permissions()->syncWithoutDetaching([$usersManageId]);
+        $ketua->forgetPermissionCache();
+
+        $superRole = Role::where('code', 'super-admin')->first(); // level 1
+        $ketuaRole = Role::where('code', 'ketua-umum')->first(); // level 2
+        $pengurusRole = Role::where('code', 'pengurus')->first(); // level 8
+
+        $this->actingAs($ketua)->get("/admin/role/{$superRole->id}/edit")->assertForbidden();
+        $this->actingAs($ketua)->put("/admin/role/{$ketuaRole->id}", [
+            'name' => 'Ketua Hacked',
+            'level' => 1,
+        ])->assertForbidden();
+        $this->actingAs($ketua)->get("/admin/role/{$pengurusRole->id}/edit")->assertOk();
+    }
+
+    public function test_profile_update_cannot_mass_assign_is_active(): void
+    {
+        $anggota = $this->userWith('anggota');
+
+        $this->actingAs($anggota)->patch('/profile', [
+            'name' => 'Anggota Updated',
+            'email' => $anggota->email,
+            'is_active' => false,
+        ])->assertRedirect();
+
+        $this->assertTrue($anggota->fresh()->is_active);
+    }
+
+    public function test_user_without_dashboard_permission_is_forbidden_from_admin_dashboard(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+        $customRole = Role::create([
+            'name' => 'Tamu Terbatas',
+            'code' => 'tamu-terbatas',
+            'level' => 99,
+            'is_system' => false,
+        ]);
+
+        $user = User::factory()->create();
+        $user->roles()->attach($customRole->id);
+
+        $this->actingAs($user->fresh())->get('/admin')->assertForbidden();
     }
 }
