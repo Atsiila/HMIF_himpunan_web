@@ -35,7 +35,7 @@ use App\Models\OutgoingLetter;
 use App\Models\Position;
 use App\Models\PositionAssignment;
 use App\Models\Program;
-use App\Models\ProgramDocument;
+use App\Models\Attachment;
 use App\Models\ProgramReport;
 use App\Models\Role;
 use App\Models\Setting;
@@ -368,13 +368,12 @@ class DemoDataSeeder extends Seeder
         foreach (Program::orderBy('id')->get() as $program) {
             $docName = 'Proposal ' . $program->name . ' (contoh)';
 
-            if (! ProgramDocument::where('program_id', $program->id)->where('name', $docName)->exists()) {
+            if (! $program->documents()->where('name', $docName)->exists()) {
                 $path = 'program-documents/contoh-' . $program->id . '-' . Str::random(12) . '.pdf';
                 $bytes = $this->placeholderPdf($docName);
                 Storage::disk('local')->put($path, $bytes);
 
-                ProgramDocument::create([
-                    'program_id' => $program->id,
+                $program->documents()->create([
                     'name' => $docName,
                     'file_path' => $path,
                     'mime_type' => 'application/pdf',

@@ -48,9 +48,9 @@ class Task extends Model
         return $this->hasMany(TaskComment::class)->latest();
     }
 
-    public function attachments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function attachments(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
-        return $this->hasMany(TaskAttachment::class);
+        return $this->morphMany(Attachment::class, 'attachable');
     }
 
     public function logs(): \Illuminate\Database\Eloquent\Relations\HasMany

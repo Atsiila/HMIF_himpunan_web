@@ -41,9 +41,9 @@ class Program extends Model
         return $this->belongsTo(Member::class, "pic_member_id");
     }
 
-    public function documents(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function documents(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
-        return $this->hasMany(ProgramDocument::class);
+        return $this->morphMany(Attachment::class, 'attachable');
     }
 
     public function reports(): \Illuminate\Database\Eloquent\Relations\HasMany

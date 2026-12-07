@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Department;
 use App\Models\ManagementPeriod;
 use App\Models\Meeting;
-use App\Models\MeetingAttachment;
+use App\Models\Attachment;
 use App\Models\MeetingMinute;
 use App\Models\MeetingParticipant;
 use App\Models\Member;
@@ -97,8 +97,7 @@ class MeetingController extends Controller
     public function show(Request $request, Meeting $meeting)
     {
         if ($id = $request->query('lampiran')) {
-            $attachment = MeetingAttachment::query()
-                ->where('meeting_id', $meeting->getKey())
+            $attachment = $meeting->attachments()
                 ->whereKey($id)
                 ->firstOrFail();
 
@@ -260,7 +259,9 @@ class MeetingController extends Controller
         $attachment = $meeting->attachments()->create([
             'name' => ($data['name'] ?? null) ?: $file->getClientOriginalName(),
             'file_path' => FileStorage::store($file, 'rapat/lampiran', 'document', self::DISK),
+            'mime_type' => $file->getClientMimeType(),
             'size' => (int) $file->getSize(),
+            'uploaded_by' => $request->user()?->id,
         ]);
 
         audit('create', 'Mengunggah lampiran rapat ' . $meeting->title . ' (' . $attachment->name . ')', $attachment);
