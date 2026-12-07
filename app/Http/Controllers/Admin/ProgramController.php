@@ -10,7 +10,7 @@ use App\Models\FinanceTransaction;
 use App\Models\ManagementPeriod;
 use App\Models\Member;
 use App\Models\Program;
-use App\Models\ProgramDocument;
+use App\Models\Attachment;
 use App\Models\ProgramReport;
 use App\Services\FileStorage;
 use Illuminate\Http\RedirectResponse;
@@ -168,8 +168,7 @@ class ProgramController extends Controller
         $file = $request->file('file');
         $path = FileStorage::store($file, 'program-documents', 'document', 'local');
 
-        $document = ProgramDocument::create([
-            'program_id' => $program->id,
+        $document = $program->documents()->create([
             'name' => ($validated['name'] ?? null) ?: pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
             'file_path' => $path,
             'mime_type' => $file->getClientMimeType(),
@@ -182,8 +181,9 @@ class ProgramController extends Controller
         return back()->with('success', 'Dokumen berhasil diunggah.');
     }
 
-    public function destroyDocument(ProgramDocument $document): RedirectResponse
+    public function destroyDocument(Attachment $document): RedirectResponse
     {
+        abort_unless($document->attachable_type === Program::class, 404);
         FileStorage::delete($document->file_path, 'local');
         $name = $document->name;
         $document->delete();
@@ -193,8 +193,9 @@ class ProgramController extends Controller
     }
 
     /** Berkas dokumen program ada di disk private; hanya bisa dibuka lewat rute ini. */
-    public function downloadDocument(ProgramDocument $document): StreamedResponse
+    public function downloadDocument(Attachment $document): StreamedResponse
     {
+        abort_unless($document->attachable_type === Program::class, 404);
         return $this->servePrivateFile($document->file_path, $document->name);
     }
 

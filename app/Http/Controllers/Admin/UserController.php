@@ -78,16 +78,19 @@ class UserController extends Controller
             'password.confirmed' => 'Konfirmasi password tidak sama.',
         ]);
 
-        $user = DB::transaction(function () use ($request, $data) {
-            $user = User::create([
+        $roleIds = $this->normalizeRoles($request, $data['roles'] ?? []);
+        $this->assertAssignableRoles($request->user(), $roleIds);
+
+        $user = DB::transaction(function () use ($request, $data, $roleIds) {
+            $user = new User([
                 'name' => $data['name'],
                 'email' => $data['email'],
                 'phone' => $data['phone'] ?? null,
                 'password' => $data['password'],
-                'is_active' => $request->boolean('is_active', true),
             ]);
+            $user->forceFill(['is_active' => $request->boolean('is_active', true)])->save();
 
-            $user->roles()->sync($this->normalizeRoles($request, $data['roles'] ?? []));
+            $user->roles()->sync($roleIds);
             $this->linkMember($user, $data['member_id'] ?? null);
 
             return $user;
@@ -98,8 +101,10 @@ class UserController extends Controller
         return redirect()->route('admin.users.index')->with('success', 'Akun ' . $user->email . ' berhasil dibuat.');
     }
 
-    public function edit(User $user)
+    public function edit(Request $request, User $user)
     {
+        abort_unless($request->user()->canManageUser($user), 403, 'Anda tidak dapat mengelola akun dengan level role setara atau lebih tinggi.');
+
         return view('admin.users.edit', [
             'user' => $user->load('roles'),
             'roles' => Role::query()->withCount('permissions')->orderBy('level')->get(),
@@ -110,6 +115,8 @@ class UserController extends Controller
 
     public function update(Request $request, User $user)
     {
+        abort_unless($request->user()->canManageUser($user), 403, 'Anda tidak dapat mengubah akun dengan level role setara atau lebih tinggi.');
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email:filter', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
@@ -125,6 +132,7 @@ class UserController extends Controller
         ]);
 
         $roleIds = $this->normalizeRoles($request, $data['roles'] ?? []);
+        $this->assertAssignableRoles($request->user(), $roleIds);
 
         if ($user->isSuperAdmin() && ! in_array($this->superAdminRoleId(), array_map('intval', $roleIds), true)) {
             throw ValidationException::withMessages([
@@ -159,6 +167,8 @@ class UserController extends Controller
 
     public function toggleActive(Request $request, User $user)
     {
+        abort_unless($request->user()->canManageUser($user), 403, 'Anda tidak dapat mengubah status akun dengan level role setara atau lebih tinggi.');
+
         if ($user->id === $request->user()->id) {
             return back()->with('error', 'Anda tidak dapat menonaktifkan akun sendiri.');
         }
@@ -175,7 +185,7 @@ class UserController extends Controller
             }
         }
 
-        $user->update(['is_active' => ! $user->is_active]);
+        $user->forceFill(['is_active' => ! $user->is_active])->save();
         $user->forgetPermissionCache();
 
         audit('update', ($user->is_active ? 'Mengaktifkan' : 'Menonaktifkan') . ' akun ' . $user->email, $user);
@@ -189,6 +199,8 @@ class UserController extends Controller
      */
     public function destroy(Request $request, User $user)
     {
+        abort_unless($request->user()->canManageUser($user), 403, 'Anda tidak dapat menghapus akun dengan level role setara atau lebih tinggi.');
+
         if ($user->id === $request->user()->id) {
             return back()->with('error', 'Akun yang sedang Anda pakai tidak dapat dihapus.');
         }
@@ -197,7 +209,7 @@ class UserController extends Controller
         $sistem = $user->roles()->where('is_system', true)->exists();
 
         if ($punyaAnggota || $sistem) {
-            $user->update(['is_active' => false]);
+            $user->forceFill(['is_active' => false])->save();
             $user->forgetPermissionCache();
 
             audit('update', 'Menonaktifkan akun ' . $user->email . ' (hapus dibatasi: ' . ($punyaAnggota ? 'tautan anggota' : 'akun sistem') . ')', $user);
@@ -236,6 +248,24 @@ class UserController extends Controller
         $id = Role::query()->where('code', 'super-admin')->value('id');
 
         return $id ? (int) $id : null;
+    }
+
+    /** Pastikan aktor non-SuperAdmin tidak bisa menetapkan role dengan level <= level miliknya. */
+    private function assertAssignableRoles(User $actor, array $roleIds): void
+    {
+        if ($actor->isSuperAdmin() || $roleIds === []) {
+            return;
+        }
+
+        $actorLevel = $actor->highestRoleLevel();
+        $forbidden = Role::query()
+            ->whereIn('id', $roleIds)
+            ->where('level', '<=', $actorLevel)
+            ->exists();
+
+        if ($forbidden) {
+            abort(403, 'Anda tidak dapat menetapkan role dengan level setara atau lebih tinggi dari level Anda.');
+        }
     }
 
     /** Selalu sisakan minimal satu role: default role 'anggota' bila tidak ada yang dicentang. */

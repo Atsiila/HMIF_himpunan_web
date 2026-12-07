@@ -47,9 +47,9 @@ class Meeting extends Model
         return $this->hasOne(MeetingMinute::class);
     }
 
-    public function attachments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function attachments(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
-        return $this->hasMany(MeetingAttachment::class);
+        return $this->morphMany(Attachment::class, 'attachable');
     }
 
     public function getAttendanceCountAttribute(): int

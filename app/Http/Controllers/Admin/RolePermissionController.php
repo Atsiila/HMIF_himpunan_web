@@ -56,6 +56,11 @@ class RolePermissionController extends Controller
             'level.min' => 'Level minimal 1 (semakin kecil semakin tinggi).',
         ]);
 
+        $actor = $request->user();
+        if (! $actor->isSuperAdmin() && (int) $data['level'] <= $actor->highestRoleLevel()) {
+            abort(403, 'Anda tidak dapat membuat role dengan level setara atau lebih tinggi dari level Anda.');
+        }
+
         $role = DB::transaction(function () use ($data) {
             $role = Role::create([
                 'name' => $data['name'],
@@ -75,8 +80,10 @@ class RolePermissionController extends Controller
         return redirect()->route('admin.roles.edit', $role)->with('success', 'Role ' . $role->name . ' dibuat.');
     }
 
-    public function edit(Role $role)
+    public function edit(Request $request, Role $role)
     {
+        abort_unless($request->user()->canManageRole($role), 403, 'Anda tidak dapat mengelola role dengan level setara atau lebih tinggi.');
+
         return view('admin.roles.edit', [
             'role' => $role,
             'matrix' => $this->matrix($role->permissions()->pluck('permissions.id')->all()),
@@ -87,11 +94,18 @@ class RolePermissionController extends Controller
     /** Perubahan nama/deskripsi/level saja; kode & status sistem tidak diubah. */
     public function update(Request $request, Role $role)
     {
+        $actor = $request->user();
+        abort_unless($actor->canManageRole($role), 403, 'Anda tidak dapat mengubah role dengan level setara atau lebih tinggi.');
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'level' => ['required', 'integer', 'min:1', 'max:255'],
             'description' => ['nullable', 'string', 'max:255'],
         ]);
+
+        if (! $actor->isSuperAdmin() && (int) $data['level'] <= $actor->highestRoleLevel()) {
+            abort(403, 'Anda tidak dapat menaikkan level role menjadi setara atau lebih tinggi dari level Anda.');
+        }
 
         $role->update([
             'name' => $data['name'],
@@ -108,6 +122,8 @@ class RolePermissionController extends Controller
 
     public function syncPermissions(Request $request, Role $role)
     {
+        abort_unless($request->user()->canManageRole($role), 403, 'Anda tidak dapat mengubah hak akses role dengan level setara atau lebih tinggi.');
+
         $data = $request->validate([
             'permissions' => ['nullable', 'array'],
             'permissions.*' => ['integer', Rule::exists('permissions', 'id')],
@@ -133,8 +149,10 @@ class RolePermissionController extends Controller
         return back()->with('success', 'Hak akses role ' . $role->name . ' disimpan (' . $dipengaruhi . ' akun disegarkan).');
     }
 
-    public function destroy(Role $role)
+    public function destroy(Request $request, Role $role)
     {
+        abort_unless($request->user()->canManageRole($role), 403, 'Anda tidak dapat menghapus role dengan level setara atau lebih tinggi.');
+
         if ($role->is_system) {
             return back()->with('error', 'Role sistem ' . $role->name . ' tidak dapat dihapus.');
         }

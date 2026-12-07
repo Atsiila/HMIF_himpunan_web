@@ -21,12 +21,18 @@ class SuperAdminSeeder extends Seeder
             [
                 'name' => 'Super Admin HMIF',
                 'password' => Hash::make($password),
-                'is_active' => true,
-                'email_verified_at' => now(),
             ]
         );
 
+        if ($user->wasRecentlyCreated) {
+            $user->forceFill([
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ])->save();
+        }
+
         $user->roles()->syncWithoutDetaching([Role::where('code', 'super-admin')->value('id')]);
+        $user->forgetPermissionCache();
 
         if (! $user->member) {
             Member::create([

@@ -8,7 +8,7 @@ use App\Models\ManagementPeriod;
 use App\Models\Member;
 use App\Models\Program;
 use App\Models\Task;
-use App\Models\TaskAttachment;
+use App\Models\Attachment;
 use App\Models\TaskComment;
 use App\Models\TaskLog;
 use App\Services\FileStorage;
@@ -207,10 +207,10 @@ class TaskController extends Controller
         ]);
 
         $file = $request->file('file');
-        $attachment = TaskAttachment::create([
-            'task_id' => $task->id,
+        $attachment = $task->attachments()->create([
             'name' => ($validated['name'] ?? null) ?: pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
             'file_path' => FileStorage::store($file, 'task-attachments', 'document', 'local'),
+            'mime_type' => $file->getClientMimeType(),
             'size' => $file->getSize(),
             'uploaded_by' => $request->user()->id,
         ]);
@@ -220,8 +220,9 @@ class TaskController extends Controller
         return back()->with('success', 'Lampiran terunggah.');
     }
 
-    public function destroyAttachment(TaskAttachment $attachment): RedirectResponse
+    public function destroyAttachment(Attachment $attachment): RedirectResponse
     {
+        abort_unless($attachment->attachable_type === Task::class, 404);
         FileStorage::delete($attachment->file_path, 'local');
         $name = $attachment->name;
         $attachment->delete();
@@ -231,8 +232,9 @@ class TaskController extends Controller
     }
 
     /** Berkas lampiran tersimpan di disk private; hanya terbuka lewat rute berjaga ini. */
-    public function downloadAttachment(TaskAttachment $attachment): StreamedResponse
+    public function downloadAttachment(Attachment $attachment): StreamedResponse
     {
+        abort_unless($attachment->attachable_type === Task::class, 404);
         $path = $attachment->file_path;
         abort_unless($path && Storage::disk('local')->exists($path), 404, 'Berkas lampiran tidak ditemukan.');
 

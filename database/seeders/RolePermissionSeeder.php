@@ -43,12 +43,10 @@ class RolePermissionSeeder extends Seeder
         $this->syncPermissions();
     }
 
-    /** Rebuild role→permission links from the declared defaults. */
+    /** Rebuild role→permission links idempotently from the declared defaults. */
     public function syncPermissions(): void
     {
         $all = Permission::pluck('id', 'slug');
-
-        DB::table('permission_role')->delete();
 
         foreach (Permissions::ROLE_DEFAULTS as $code => $slugs) {
             $role = Role::where('code', $code)->first();
@@ -58,9 +56,14 @@ class RolePermissionSeeder extends Seeder
 
             $ids = $slugs === ['*'] ? $all->values()->all() : $all->only($slugs)->values()->all();
 
-            DB::table('permission_role')->insert(
-                collect($ids)->map(fn ($id) => ['role_id' => $role->id, 'permission_id' => $id])->all()
-            );
+            $role->permissions()->sync($ids);
         }
+
+        // Bersihkan cache permission seluruh user terkait agar perubahan seeder langsung efektif.
+        \App\Models\User::query()->select('id')->chunkById(100, function ($users) {
+            foreach ($users as $user) {
+                $user->forgetPermissionCache();
+            }
+        });
     }
 }
