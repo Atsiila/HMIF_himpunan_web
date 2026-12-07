@@ -6,7 +6,7 @@ tags:
   - status/active
 status: active
 created: 2026-11-27
-last_updated: 2026-12-07 21:29:00
+last_updated: 2026-12-07 21:42:30
 tech_stack:
   - "[[Laravel 12]]"
   - "[[PHP 8.2+]]"
@@ -39,6 +39,8 @@ skills: []
 - Belum ada custom skill khusus project.
 
 ## 🔬 Research, Reports & Knowledge Base
+- **[2026-12-07] [[Dokumentasi ERD Database HMIF (Per Modul)]]**: Diagram ERD Mermaid per 11 modul + gambaran besar, kamus data, dan panduan phpMyAdmin Designer di [ERD.md](file:///c:/laragon/www/HMIF_himpunan/docs/ERD.md).
+- **[2026-12-07] [[Audit Keamanan RBAC & Rekomendasi Pemisahan Role (Tahap 2)]]**: Perbaikan keamanan `Gate::before`, mass-assignment, eskalasi level role, composite PK pivot, seeder idempotent, dan rekomendasi Opsi C di [2026-12-07-rbac-security-audit.md](file:///c:/laragon/www/HMIF_himpunan/docs/reports/2026-12-07-rbac-security-audit.md).
 - **[2026-12-07] [[Audit Database & Skema HMIF (Tahap 1)]]**: Audit lengkap 65 tabel (`57` domain + `8` framework), kandidat penggabungan (`attachments`, `letters`), temuan kualitas skema, dan rekomendasi di [database-audit.md](file:///c:/laragon/www/HMIF_himpunan/docs/database-audit.md).
 - **[2026-12-02] [[Laporan Audit Keamanan HMIF_himpunan (Tahap 1)]]**: Audit keamanan menyeluruh (skor risiko: Tinggi; 2 Critical, 5 High, 6 Medium, 4 Low) di [2026-12-02-security-audit.md](file:///c:/laragon/www/HMIF_himpunan/docs/reports/2026-12-02-security-audit.md).
 - **[2026-11-05] [[Conventions]]**: Panduan konvensi project di `docs/conventions.md`.
@@ -60,6 +62,7 @@ HMIF_himpunan/
 ```
 
 ## ✅ Completed Features & Work Log
+- **[2026-12-07] [[Tahap 2-5 Refactoring Database, Keamanan RBAC & Dokumentasi ERD]]**: (1) Menormalkan pivot `permission_role` & `role_user` ke composite PK, menjadikan `RolePermissionSeeder` idempotent, serta menutup celah `Gate::before`, `$fillable`, dan eskalasi level role; (2) Menghapus `upload_media` dan menggabungkan `meeting_attachments`, `task_attachments`, `program_documents` menjadi `attachments` polymorphic (65 → 62 tabel, 54 tabel domain); (3) Menambah FK `positions.tier` dan 14 index filter; (4) Menyusun [ERD.md](file:///c:/laragon/www/HMIF_himpunan/docs/ERD.md) per 11 modul. Terverifikasi `74 passed (577 assertions)` dan `migrate:fresh --seed` sukses.
 - **[2026-12-07] [[Tahap 1 Audit Database & Persiapan Branch Refactor]]**: Membuat backup penuh `backup_hmif_sebelum.sql`, menginisialisasi repo Git & branch `refactor/database-cleanup`, serta menyusun laporan audit read-only 65 tabel di [database-audit.md](file:///c:/laragon/www/HMIF_himpunan/docs/database-audit.md).
 - **[2026-11-29] [[Audit & Perbaikan UI Publik Desktop/Mobile via Browser]]**: Memverifikasi live site di `http://hmif_himpunan.test/` (0 console error, 0 failed network request) serta memperbaiki 6 temuan UI pada [public.scss](file:///c:/laragon/www/HMIF_himpunan/resources/sass/public.scss), [public.js](file:///c:/laragon/www/HMIF_himpunan/resources/js/public.js), [navbar.blade.php](file:///c:/laragon/www/HMIF_himpunan/resources/views/partials/public/navbar.blade.php), dan [home.blade.php](file:///c:/laragon/www/HMIF_himpunan/resources/views/public/home.blade.php): (1) mematikan `OrbitControls.autoRotate` dan menggantinya dengan ayunan depan halus agar maskot 3D selalu menghadap pengunjung saat melambai & ngoding, (2) memperbaiki kontras gradient headline hero & tombol `.btn-hero-primary`, (3) menambahkan `navbar-dark` + kontras tombol hamburger 44×44px pada mobile, (4) menambahkan pill kaca gelap pada indikator `.hero-scroll-pill` (`Gulir`), (5) menghapus `clipPath` pada `.gs_text_reveal` & mempercepat ScrollTrigger agar descender huruf (`j`, `y`, `g`) tidak terpotong dan elemen tidak tertahan pudar, serta (6) menghilangkan horizontal overflow mobile (`g-4 g-lg-5` & `overflow-x: clip`).
 - **[2026-11-29] [[Animasi Ngoding Hologram Transparan (Coding_Type)]]**: Menambahkan perangkat hologram transparan (`Holo_Keyboard_Deck`, `Holo_KeyRow`, `Holo_Code_Panel`, `Holo_CodeLine`) pada tulang `HoloScreen` dan animasi skeletal `Coding_Type` di [build_hmif_mascot.py](file:///c:/laragon/www/HMIF_himpunan/resources/3d/build_hmif_mascot.py), serta menghubungkan transisi otomatis di [public.js](file:///c:/laragon/www/HMIF_himpunan/resources/js/public.js) agar setelah melambai (`Wave_Greet`), maskot langsung memunculkan hologram transparan dan mengetik/ngoding (`Coding_Type`).
