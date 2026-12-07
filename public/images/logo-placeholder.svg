@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Logo HMIF">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f81fd"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="108" height="108" rx="28" fill="#0b1533"/>
+  <rect x="6" y="6" width="108" height="108" rx="28" fill="none" stroke="url(#g)" stroke-width="3"/>
+  <text x="60" y="68" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="700" fill="url(#g)">HMIF</text>
+  <text x="60" y="92" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" letter-spacing="2" fill="#94a3b8">PLACEHOLDER</text>
+</svg>

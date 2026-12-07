@@ -1,0 +1,166 @@
+// HMIF Management System theme — professional admin
+$primary: #1e4fd6;
+$secondary: #64748b;
+$success: #10b981;
+$info: #06b6d4;
+$warning: #f59e0b;
+$danger: #ef4444;
+$light: #f1f5f9;
+$dark: #0b1533;
+
+$body-bg: #f4f7fc;
+$body-color: #1e293b;
+$font-family-sans-serif: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+$border-radius: 0.625rem;
+$border-radius-lg: 0.875rem;
+
+@import 'bootstrap/scss/bootstrap';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+:root {
+    --admin-navy: #0b1533;
+    --admin-electric: #2f81fd;
+    --admin-sidebar-w: 264px;
+}
+
+body.hmif-admin {
+    background: $body-bg;
+    min-height: 100vh;
+}
+
+// ---------- Layout ----------
+.admin-shell { display: flex; min-height: 100vh; }
+
+.admin-sidebar {
+    width: var(--admin-sidebar-w);
+    flex: 0 0 var(--admin-sidebar-w);
+    background: linear-gradient(180deg, #0b1533 0%, #101d47 100%);
+    color: rgba(255, 255, 255, 0.8);
+    position: fixed;
+    inset: 0 auto 0 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 1045;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow-y: auto;
+
+    .sidebar-brand {
+        display: flex; align-items: center; gap: .75rem;
+        padding: 1.25rem 1.25rem 1rem;
+        color: #fff; font-weight: 700; font-size: 1.05rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .nav-section { padding: .75rem 1rem .25rem; font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.4); font-weight: 700; }
+    .nav-link {
+        color: rgba(255, 255, 255, 0.75);
+        border-radius: .5rem;
+        padding: .55rem .85rem;
+        margin-inline: .6rem;
+        display: flex; align-items: center; gap: .65rem;
+        font-size: .9rem;
+        transition: background .2s ease, color .2s ease, transform .2s ease;
+        i { font-size: 1.05rem; width: 1.2rem; }
+        &:hover { background: rgba(255, 255, 255, 0.07); color: #fff; transform: translateX(2px); }
+        &.active { background: linear-gradient(90deg, rgba(47, 129, 253, 0.9), rgba(56, 189, 248, 0.75)); color: #fff; box-shadow: 0 8px 20px rgba(47, 129, 253, 0.3); }
+    }
+}
+@media (max-width: 991.98px) {
+    .admin-sidebar { transform: translateX(-100%); box-shadow: none; }
+    .admin-sidebar.show { transform: none; box-shadow: 0 0 60px rgba(2, 8, 23, 0.6); }
+}
+
+.admin-main { flex: 1; margin-left: var(--admin-sidebar-w); min-width: 0; display: flex; flex-direction: column; }
+@media (max-width: 991.98px) { .admin-main { margin-left: 0; } }
+
+.admin-topbar {
+    height: 64px;
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex; align-items: center; gap: 1rem;
+    padding-inline: 1.25rem;
+    position: sticky; top: 0; z-index: 1030;
+}
+.sidebar-backdrop { position: fixed; inset: 0; background: rgba(2, 8, 23, 0.5); z-index: 1040; opacity: 0; visibility: hidden; transition: opacity .25s ease;
+    &.show { opacity: 1; visibility: visible; } }
+
+// ---------- Cards & tables ----------
+.admin-card {
+    background: #fff;
+    border: 1px solid #e6ebf5;
+    border-radius: $border-radius-lg;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    .admin-card-header { padding: 1rem 1.25rem; border-bottom: 1px solid #eef2f8; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+    .admin-card-body { padding: 1.25rem; }
+}
+.stat-tile {
+    border-radius: $border-radius-lg;
+    background: #fff;
+    border: 1px solid #e6ebf5;
+    padding: 1.1rem 1.25rem;
+    display: flex; align-items: center; gap: 1rem;
+    transition: transform .25s ease, box-shadow .25s ease;
+    &:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(11, 21, 51, 0.08); }
+    .tile-icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 1.3rem; color: #fff; }
+    .tile-value { font-size: 1.5rem; font-weight: 800; color: var(--admin-navy); line-height: 1.1; }
+    .tile-label { font-size: .8rem; color: #64748b; }
+}
+
+.table-hover tbody tr:hover { background: #f6f9ff; }
+.badge-soft-primary { background: rgba(47, 129, 253, 0.12); color: #1e4fd6; }
+.badge-soft-success { background: rgba(16, 185, 129, 0.12); color: #047857; }
+.badge-soft-warning { background: rgba(245, 158, 11, 0.14); color: #b45309; }
+.badge-soft-danger { background: rgba(239, 68, 68, 0.12); color: #b91c1c; }
+.badge-soft-info { background: rgba(6, 182, 212, 0.12); color: #0e7490; }
+
+// ---------- Kanban ----------
+.kanban-board { display: flex; gap: 1rem; overflow-x: auto; align-items: flex-start; padding-bottom: 1rem; }
+.kanban-column {
+    flex: 1 1 260px;
+    min-width: 260px;
+    background: #eef2fb;
+    border: 1px dashed #cbd7ef;
+    border-radius: $border-radius-lg;
+    .kanban-col-head { padding: .75rem 1rem; font-weight: 700; color: var(--admin-navy); display: flex; justify-content: space-between; align-items: center; }
+    .kanban-cards { padding: 0 .75rem .75rem; display: flex; flex-direction: column; gap: .6rem; min-height: 60px; }
+    &.drag-over { background: #e0ecff; border-color: var(--admin-electric); }
+}
+.kanban-card {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: .6rem; padding: .75rem .85rem;
+    cursor: grab; box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+    &:active { cursor: grabbing; }
+    &.dragging { opacity: .5; }
+}
+
+// ---------- Login ----------
+.auth-page {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #fff;
+    @media (max-width: 991.98px) { grid-template-columns: 1fr; }
+    .auth-side {
+        background:
+            radial-gradient(800px 400px at 80% 10%, rgba(56, 189, 248, 0.25), transparent 60%),
+            linear-gradient(150deg, #0b1533, #16307c);
+        color: #fff;
+        display: flex; flex-direction: column; justify-content: center;
+        padding: clamp(2rem, 6vw, 5rem);
+        position: relative; overflow: hidden;
+        @media (max-width: 991.98px) { display: none; }
+    }
+    .auth-panel { display: flex; align-items: center; justify-content: center; padding: 2rem; }
+    .auth-card { width: min(420px, 100%); }
+}
+
+// ---------- Misc ----------
+.breadcrumb { --bs-breadcrumb-padding: 0; font-size: .85rem; }
+// fill-mode 'backwards', bukan 'both': nilai transform keyframe terakhir tetap menempel
+// pada 'both', dan transform sekecil apa pun menjadikan .admin-content containing-block
+// bagi position:fixed — modal di dalam halaman (mis. Tugaskan Pengurus) ikut bergeser
+// ribuan piksel ke bawah sehingga hanya backdrop abu-abu yang terlihat.
+.page-enter { animation: page-enter .45s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes page-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.avatar-circle { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(47,129,253,.12); color: #1e4fd6; font-weight: 700; }
+.empty-state { text-align: center; padding: 3rem 1rem; color: #64748b;
+    .empty-icon { font-size: 2.6rem; color: #cbd5e1; margin-bottom: .75rem; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

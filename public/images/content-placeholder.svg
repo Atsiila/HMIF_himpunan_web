@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" role="img" aria-label="Gambar placeholder kegiatan HMIF">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1533"/>
+      <stop offset="0.6" stop-color="#122250"/>
+      <stop offset="1" stop-color="#16307c"/>
+    </linearGradient>
+    <linearGradient id="ac" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2f81fd"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <g opacity="0.18" stroke="#94c5fd" stroke-width="1">
+    <path d="M0 60h800M0 140h800M0 220h800M0 300h800M0 380h800M0 460h800M0 540h800"/>
+    <path d="M80 0v600M160 0v600M240 0v600M320 0v600M400 0v600M480 0v600M560 0v600M640 0v600M720 0v600"/>
+  </g>
+  <circle cx="640" cy="140" r="120" fill="url(#ac)" opacity="0.22"/>
+  <circle cx="150" cy="470" r="90" fill="#38bdf8" opacity="0.16"/>
+  <text x="400" y="290" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="700" fill="#e2e8f0">HMIF</text>
+  <text x="400" y="336" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" letter-spacing="4" fill="#94a3b8">IMAGE PLACEHOLDER</text>
+</svg>
